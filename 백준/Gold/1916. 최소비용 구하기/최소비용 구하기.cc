@@ -1,61 +1,75 @@
 #include <iostream>
 #include <vector>
-#include <limits.h>
 #include <queue>
+
+#define MAXN 1001
+#define INF 1000000000
 
 using namespace std;
 
-int n, m;
-vector<vector<int>> cost; 
+struct Node {
+    int city, cost;
 
-int Dijk(int start, int end){
-    vector<int> dist(n+1, INT_MAX);
+    bool operator<(const Node& right) const {
+        return cost > right.cost;
+    }
+};
+
+vector<pair<int, int>> graph[MAXN];
+int dist[MAXN];
+
+int Dijkstra(int start, int target) {
+    priority_queue<Node> pq;
+
+    for (int i = 0; i < MAXN; i++)
+        dist[i] = INF;
+
     dist[start] = 0;
-    queue<int> q;
-    q.push(start);
-    vector<bool> visited (n+1, false);
+    pq.push({start, 0});
 
-    while(!q.empty()){
-        int node = q.front();
-        if(node == end)
-            return dist[end];
-        q.pop();
-        visited[node] = true;
-        for(int i=1; i<n+1; i++){
-            if(visited[i] == false)
-                if(cost[node][i] != INT_MAX)
-                    if(dist[i] > dist[node] + cost[node][i])
-                        dist[i] = dist[node] + cost[node][i];
+    while (!pq.empty()) {
+        Node now = pq.top();
+        pq.pop();
+
+        if (now.cost > dist[now.city])
+            continue;
+
+        if (now.city == target)
+            return now.cost;
+
+        for (auto next : graph[now.city]) {
+            int next_city = next.first;
+            int next_cost = now.cost + next.second;
+
+            if (next_cost >= dist[next_city])
+                continue;
+
+            dist[next_city] = next_cost;
+            pq.push({next_city, next_cost});
         }
-
-        int next_i = 0;
-        int next_n = INT_MAX;
-        for(int i=1; i<n+1; i++)
-            if(visited[i] == false)
-                if(dist[i] < next_n){
-                    next_n = dist[i];
-                    next_i = i;
-                }
-        q.push(next_i);
     }
 
-    return dist[end];
+    return -1;
 }
 
 int main() {
     ios::sync_with_stdio(false);
-    cin.tie(NULL); cout.tie(NULL);
-    
+    cin.tie(NULL);
+
+    int n, m;
     cin >> n >> m;
 
-    cost.resize(n+1, vector<int> (n+1, INT_MAX));
-    while(m--){
-        int a, b, c;
+    int a, b, c;
+
+    for (int i = 0; i < m; i++) {
         cin >> a >> b >> c;
-        cost[a][b] = min(cost[a][b], c);
+        graph[a].push_back({b, c});
     }
 
-    int dep, dest;
-    cin >> dep >> dest;
-    cout << Dijk(dep, dest) << '\n';
+    int start, target;
+    cin >> start >> target;
+
+    cout << Dijkstra(start, target) << '\n';
+
+    return 0;
 }
