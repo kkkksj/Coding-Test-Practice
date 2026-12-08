@@ -1,53 +1,54 @@
-#include<iostream>
-#include<vector>
-#include<queue>
+#include <iostream>
+#include <vector>
+#include <queue>
+
+#define MAXN 32001
 
 using namespace std;
 
 int n, m;
-vector<int> cnts;
-vector<vector<int>> graph;
-queue<int> ans;
-queue<int> q;
+vector<int> graph[MAXN];
+int indegree[MAXN];
 
-void Search() {
-	while (!q.empty()) {
-		int now = q.front();
-		q.pop();
-		ans.push(now);
+void TopologySort() {
+    queue<int> q;
 
-		for (int next : graph[now]) {
-			cnts[next]--;
-			if (cnts[next] == 0)
-				q.push(next);
-		}
-	}
+    for (int i = 1; i <= n; i++) {
+        if (indegree[i] == 0)
+            q.push(i);
+    }
+
+    while (!q.empty()) {
+        int now = q.front();
+        q.pop();
+
+        cout << now << ' ';
+
+        for (int next : graph[now]) {
+            indegree[next]--;
+
+            if (indegree[next] == 0)
+                q.push(next);
+        }
+    }
 }
 
-int main()
-{
-	cin >> n >> m;
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(NULL);
 
-	cnts.assign(n + 1, 0);
-	graph.assign(n + 1, vector<int>());
+    cin >> n >> m;
 
-	while(m--){
-		int a, b;
-		cin >> a >> b;
+    int a, b;
 
-		cnts[b]++;
-		graph[a].push_back(b);
-	}
+    for (int i = 0; i < m; i++) {
+        cin >> a >> b;
 
-	int start;
-	for (int i = 1; i < n + 1; i++) 
-		if (cnts[i] == 0) 
-			q.push(i);
-		
-	Search();
+        graph[a].push_back(b);
+        indegree[b]++;
+    }
 
-	while (!ans.empty()) {
-		cout << ans.front() << ' ';
-		ans.pop();
-	}
+    TopologySort();
+
+    return 0;
 }
