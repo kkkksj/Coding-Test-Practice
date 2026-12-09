@@ -1,25 +1,37 @@
 #include <iostream>
-#include <vector>
-#include <algorithm>
+
+#define MAXN 100
+#define MAXK 10001
 
 using namespace std;
 
+int n, k;
+int coins[MAXN];
+int dp[MAXK];
+
+void Search() {
+    dp[0] = 1;
+
+    for (int j = 0; j < n; j++) {
+        for (int i = coins[j]; i <= k; i++) {
+            dp[i] += dp[i - coins[j]];
+        }
+    }
+}
+
 int main() {
     ios::sync_with_stdio(false);
-    cin.tie(NULL); cout.tie(NULL);
-    
-    int n, k;
+    cin.tie(NULL);
+
     cin >> n >> k;
 
-    vector<int> worth (n+1);
-    for(int i=1; i<n+1; i++)
-        cin >> worth[i];
-    
-    vector<int> dp(k+1);
-    dp[0] = 1;
-    for(int i=1; i<n+1; i++)
-        for(int j=worth[i]; j<k+1; j++)
-            dp[j] += dp[j - worth[i]];
-        
+    for (int i = 0; i < n; i++) {
+        cin >> coins[i];
+    }
+
+    Search();
+
     cout << dp[k] << '\n';
+
+    return 0;
 }
