@@ -1,10 +1,10 @@
 # [Gold IV] 가장 긴 바이토닉 부분 수열 - 11054 
 
-[문제 링크](https://www.acmicpc.net/problem/11054) 
+[문제 링크](https://acmicpc.net/problem/11054) 
 
 ### 성능 요약
 
-메모리: 2152 KB, 시간: 0 ms
+메모리: 2236 KB, 시간: 3 ms, 언어: C++17
 
 ### 분류
 
@@ -12,11 +12,11 @@
 
 ### 제출 일자
 
-2025년 9월 17일 01:46:16
+2026년 12월 11일 15:17:01
 
 ### 문제 설명
 
-<p>수열 S가 어떤 수 S<sub>k</sub>를 기준으로 S<sub>1</sub> < S<sub>2</sub> < ... S<sub>k-1</sub> < S<sub>k</sub> > S<sub>k+1</sub> > ... S<sub>N-1</sub> > S<sub>N</sub>을 만족한다면, 그 수열을 바이토닉 수열이라고 한다.</p>
+<p>수열 S가 어떤 수 S<sub>k</sub>를 기준으로 S<sub>1</sub> &lt; S<sub>2</sub> &lt; ... S<sub>k-1</sub> &lt; S<sub>k</sub> &gt; S<sub>k+1</sub> &gt; ... S<sub>N-1</sub> &gt; S<sub>N</sub>을 만족한다면, 그 수열을 바이토닉 수열이라고 한다.</p>
 
 <p>예를 들어, {10, 20, <strong>30</strong>, 25, 20}과 {10, 20, 30, <strong>40</strong>}, {<strong>50</strong>, 40, 25, 10} 은 바이토닉 수열이지만,  {1, 2, 3, 2, 1, 2, 3, 2, 1}과 {10, 20, 30, 40, 20, 30} 은 바이토닉 수열이 아니다.</p>
 
