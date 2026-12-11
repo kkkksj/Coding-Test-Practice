@@ -1,41 +1,31 @@
-#include<iostream>
-#include<vector>
-#include<queue>
-#include<algorithm>
+#include <iostream>
+#include <vector>
+#include <algorithm>
 
 using namespace std;
 
-int LowerBound(vector<int>& vec, int num) {
-	int i = 0, j = vec.size() - 1;
-
-	while (i <= j) {
-		int mid = (i + j) / 2;
-		if (vec[mid] < num)
-			i = mid + 1;
-		else
-			j = mid - 1;
-	}
-
-	return j + 1;
-}
-
 int main() {
-	int n;
-	cin >> n;
+    ios::sync_with_stdio(false);
+    cin.tie(NULL);
 
-	vector<int> arr (n);
-	for (int i = 0; i < n; i++)
-		cin >> arr[i];
+    int n;
+    cin >> n;
 
-	vector<int> vec;
-	for (int num : arr) {
-		if (vec.empty() || vec.back() < num)
-			vec.push_back(num);
-		else {
-			int idx = LowerBound(vec, num);
-			vec[idx] = num;
-		}
-	}
-	
-	cout << vec.size() << '\n';
+    vector<int> lis;
+
+    for (int i = 0; i < n; i++) {
+        int num;
+        cin >> num;
+
+        auto it = lower_bound(lis.begin(), lis.end(), num);
+
+        if (it == lis.end())
+            lis.push_back(num);
+        else
+            *it = num;
+    }
+
+    cout << lis.size() << '\n';
+
+    return 0;
 }
