@@ -1,32 +1,38 @@
+
 #include <iostream>
-#include <vector>
-#include <cmath>
+
 using namespace std;
 
 int n, r, c;
-int cnt = 0;
 
-void Find(int i, int j, int sz){
-    if(r==i && c==j){
-        cout << cnt << '\n';
-        return;
-    }
-    else if (r<i+sz && c<j+sz && r>=i && c>=j){
-        Find(i, j, sz / 2);
-        Find(i, j + sz / 2, sz / 2);
-        Find(i + sz / 2, j, sz / 2);
-        Find(i + sz / 2, j + sz / 2, sz / 2);
-    }
-    else{
-        cnt += sz * sz;
-    }
+int Search(int size, int r, int c) {
+    if (size == 1)
+        return 0;
+
+    int half = size / 2;
+    int area = half * half;
+
+    if (r < half && c < half)
+        return Search(half, r, c);
+
+    if (r < half && c >= half)
+        return area + Search(half, r, c - half);
+
+    if (r >= half && c < half)
+        return area * 2 + Search(half, r - half, c);
+
+    return area * 3 + Search(half, r - half, c - half);
 }
 
 int main() {
     ios::sync_with_stdio(false);
-    cin.tie(NULL); cout.tie(NULL);
-    
+    cin.tie(NULL);
+
     cin >> n >> r >> c;
 
-    Find(0, 0, pow(2,n));
+    int size = 1 << n;
+
+    cout << Search(size, r, c) << '\n';
+
+    return 0;
 }

@@ -1,10 +1,10 @@
 # [Gold V] Z - 1074 
 
-[문제 링크](https://www.acmicpc.net/problem/1074) 
+[문제 링크](https://acmicpc.net/problem/1074) 
 
 ### 성능 요약
 
-메모리: 2208 KB, 시간: 0 ms
+메모리: 2224 KB, 시간: 1 ms, 언어: C++17
 
 ### 분류
 
@@ -12,7 +12,7 @@
 
 ### 제출 일자
 
-2025년 8월 21일 18:26:53
+2026년 12월 13일 12:44:09
 
 ### 문제 설명
 
@@ -20,7 +20,7 @@
 
 <p style="text-align:center"><img alt="" src="https://u.acmicpc.net/21c73b56-5a91-43aa-b71f-9b74925c0adc/Screen%20Shot%202020-12-02%20at%208.09.46%20AM.png" style="width: 100px; height: 99px;"></p>
 
-<p>N > 1인 경우, 배열을 크기가 2<sup>N-1</sup> × 2<sup>N-1</sup>로 4등분 한 후에 재귀적으로 순서대로 방문한다.</p>
+<p>N &gt; 1인 경우, 배열을 크기가 2<sup>N-1</sup> × 2<sup>N-1</sup>로 4등분 한 후에 재귀적으로 순서대로 방문한다.</p>
 
 <p>다음 예는 2<sup>2</sup> × 2<sup>2</sup> 크기의 배열을 방문한 순서이다.</p>
 
