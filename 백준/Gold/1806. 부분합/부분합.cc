@@ -1,44 +1,41 @@
+
 #include <iostream>
 #include <vector>
-
-#define min(a, b) a < b ? a : b
+#include <algorithm>
 
 using namespace std;
 
-int n, s;
-vector <long long> prefix_sum_arr;
-
-int Find() {
-	int i = 0, j = 1;;
-	int ret = 100000;
-	while (j <= n) {
-		int ttlsum = prefix_sum_arr[j] - prefix_sum_arr[i];
-		if (ttlsum >= s) {
-			ret = min(ret, (j-i));
-			i++;
-		}
-		else
-			j++;
-		if (i == j)
-			j++;
-	}
-	if (ret == 100000)
-		return 0;
-	return ret;
-}
-
 int main() {
-	ios::sync_with_stdio(false);
-	cin.tie(NULL); cout.tie(NULL);
+    ios::sync_with_stdio(false);
+    cin.tie(NULL);
 
-	cin >> n >> s;
-	prefix_sum_arr.assign(n + 1, 0);
+    int n, s;
+    cin >> n >> s;
 
-	int num;
-	for (int i = 1; i < n + 1; i++) {
-		cin >> prefix_sum_arr[i];
-		prefix_sum_arr[i] += prefix_sum_arr[i - 1];
-	}
+    vector<int> arr(n);
 
-	cout << Find() << '\n';
+    for (int i = 0; i < n; i++)
+        cin >> arr[i];
+
+    int left = 0;
+    int sum = 0;
+    int answer = n + 1;
+
+    for (int right = 0; right < n; right++) {
+        sum += arr[right];
+
+        while (sum >= s) {
+            answer = min(answer, right - left + 1);
+
+            sum -= arr[left];
+            left++;
+        }
+    }
+
+    if (answer == n + 1)
+        cout << 0 << '\n';
+    else
+        cout << answer << '\n';
+
+    return 0;
 }
