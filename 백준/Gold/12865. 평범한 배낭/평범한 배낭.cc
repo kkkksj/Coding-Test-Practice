@@ -1,39 +1,33 @@
 #include <iostream>
 #include <algorithm>
 #include <vector>
+#include <limits.h>
 
 using namespace std;
 
-bool cmp(pair<int, int> a, pair<int, int> b){
-    if(a.first != b.first)
-        return a.first < b.first;
-    return a.second > b.second;
-}
+int n, k;
+vector<pair<int, int>> list;
+
+#define max(a, b) a > b ? a : b
+
+struct Info {
+	int w, v;
+};
 
 int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(NULL); cout.tie(NULL);
+	cin >> n >> k;
+	list.assign(n, {});
+	for (int i = 0; i < n; i++)
+		cin >> list[i].first >> list[i].second;
+	
+	vector<int> dp(k + 1, 0);
+	for (int i = 0; i < n; i++) {
+		int weight = list[i].first;
+		int value = list[i].second;
 
-    int n, k;
-    cin >> n >> k;
-
-    vector<int> kgs(n+1, 0);  
-    vector<int> ws(n+1, 0);  
-    for(int i=1; i<n+1; i++){
-        int kg, w;
-        cin >> kg >> w;
-        kgs[i] = kg;
-        ws[i] = w;
-    }
-
-    vector<vector<int>> dp(n+1, vector<int> (k+1, 0));
-    for(int i=1; i<n+1; i++)
-        for(int j=1; j<k+1; j++){
-            if(j >= kgs[i])
-                dp[i][j] = max(dp[i-1][j], ws[i] + dp[i-1][j-kgs[i]]);
-            else
-                dp[i][j] = dp[i-1][j];
-        }
-
-    cout << dp[n][k] << '\n';
+		for (int j = k; j >= weight; j--) 
+			dp[j] = max(dp[j], dp[j - weight] + value);	// i안 담거나, i를 담거나 (둘 중 max인 거)
+	}
+	
+	cout << dp[k] << '\n';
 }
