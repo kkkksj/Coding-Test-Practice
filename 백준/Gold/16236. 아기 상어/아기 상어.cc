@@ -1,88 +1,120 @@
-#include<iostream>
-#include<vector>
-#include<queue>
-#include<limits.h>
+
+#include <iostream>
+#include <queue>
+#include <algorithm>
+
+#define MAXN 20
 
 using namespace std;
 
+struct POS {
+    int i, j, dist;
+};
+
 int n;
-vector<vector<int>> grid;
-vector<vector<int>> dist;
-vector<int> i_list = { -1, 1, 0 ,0 };
-vector<int> j_list = { 0 ,0, -1, 1 };
-int shark_sz = 2;
-int cnt = 0;
+int grid[MAXN][MAXN];
+bool visited[MAXN][MAXN];
+
+int i_list[4] = {-1, 1, 0, 0};
+int j_list[4] = {0, 0, -1, 1};
+
 int shark_i, shark_j;
-int ans = 0;
+int shark_size = 2;
+int eat_cnt = 0;
+int answer = 0;
 
-void Dist() {
-	dist.assign(n, vector<int>(n, -1));
-	queue<pair<int, int>> q;
-	q.push({ shark_i, shark_j });
-	dist[shark_i][shark_j] = 0;
+bool BFS() {
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            visited[i][j] = false;
+        }
+    }
 
-	while(!q.empty()) {
-		int now_i = q.front().first, now_j = q.front().second;
-		q.pop();
-		for (int d = 0; d < 4; d++) {
-			int next_i = now_i +i_list[d];
-			int next_j = now_j + j_list[d];
+    queue<POS> q;
+    q.push({shark_i, shark_j, 0});
+    visited[shark_i][shark_j] = true;
 
-			if (next_i < 0 || next_i >= n || next_j < 0 || next_j >= n || dist[next_i][next_j] != -1 || grid[next_i][next_j] > shark_sz)
-				continue;
+    int min_dist = 1000000000;
+    int target_i = -1;
+    int target_j = -1;
 
-			dist[next_i][next_j] = dist[now_i][now_j] + 1;
-			q.push({ next_i, next_j });
-		}
-	}
+    while (!q.empty()) {
+        POS now = q.front();
+        q.pop();
+
+        if (now.dist > min_dist)
+            break;
+
+        if (grid[now.i][now.j] > 0 && grid[now.i][now.j] < shark_size) {
+            if (now.dist < min_dist ||
+                (now.dist == min_dist && now.i < target_i) ||
+                (now.dist == min_dist && now.i == target_i && now.j < target_j)) {
+                min_dist = now.dist;
+                target_i = now.i;
+                target_j = now.j;
+            }
+        }
+
+        for (int d = 0; d < 4; d++) {
+            int nexti = now.i + i_list[d];
+            int nextj = now.j + j_list[d];
+
+            if (nexti < 0 || nexti >= n || nextj < 0 || nextj >= n)
+                continue;
+
+            if (visited[nexti][nextj])
+                continue;
+
+            if (grid[nexti][nextj] > shark_size)
+                continue;
+
+            visited[nexti][nextj] = true;
+            q.push({nexti, nextj, now.dist + 1});
+        }
+    }
+
+    if (target_i == -1)
+        return false;
+
+    answer += min_dist;
+
+    shark_i = target_i;
+    shark_j = target_j;
+
+    grid[target_i][target_j] = 0;
+
+    eat_cnt++;
+
+    if (eat_cnt == shark_size) {
+        shark_size++;
+        eat_cnt = 0;
+    }
+
+    return true;
 }
 
-void Play() {
-	while(true) {
-		Dist();
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(NULL);
 
-		int move_i = -1, move_j = -1;
-		int min_dist = INT_MAX;
-		for (int i = 0; i < n; i++)
-			for (int j = 0; j < n; j++) {
-				if (grid[i][j] == 0 || grid[i][j] >= shark_sz || (i == shark_i && j == shark_j))
-					continue;
-				if (dist[i][j] == -1)
-					continue;
-				if (dist[i][j] < min_dist) {
-					move_i = i;
-					move_j = j;
-					min_dist = dist[i][j];
-				}
-			}
-		if (move_i == -1 && move_j == -1)
-			return;
-		grid[shark_i][shark_j] = 0;
-		grid[move_i][move_j] = 9;
-		shark_i = move_i, shark_j = move_j;
-		ans += min_dist;
-		cnt++;
-		if (cnt == shark_sz) {
-			cnt = 0;
-			shark_sz++;
-		}
-	}
-}
+    cin >> n;
 
-int main()
-{
-	cin >> n;
-	grid.assign(n, vector<int>(n, 0));
-	for (int i = 0; i < n; i++)
-		for (int j = 0; j < n; j++) {
-			cin >> grid[i][j];
-			if (grid[i][j] == 9) {
-				shark_i = i;
-				shark_j = j;
-			}
-		}
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            cin >> grid[i][j];
 
-	Play();
+            if (grid[i][j] == 9) {
+                shark_i = i;
+                shark_j = j;
+                grid[i][j] = 0;
+            }
+        }
+    }
 
-	cout << ans << '\n';
+    while (BFS()) {
+    }
+
+    cout << answer << '\n';
+
+    return 0;
 }
