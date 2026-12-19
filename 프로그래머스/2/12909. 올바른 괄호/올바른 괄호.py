@@ -8,7 +8,7 @@ def solution(s):
         if (not q) or c=='(':
             q.append(c)
         elif c==')' and q[-1] == '(':
-            q.popleft()
+            q.pop()
     if q:
         answer = False
         
