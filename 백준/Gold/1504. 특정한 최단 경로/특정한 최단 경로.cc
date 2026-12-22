@@ -1,71 +1,126 @@
 #include <iostream>
 #include <vector>
 #include <queue>
-#include <limits.h>
+
+#define MAXN	800
+#define MAXLEN	1000000000
 
 using namespace std;
 
-struct Info
-{
-    int num;
-    int weight;
+struct GRAPHINFO {
+	int to, w;
 };
 
-int n, m;
-vector<vector<Info>> arr; 
+struct PQINFO {
+	int dist, num;
 
-void Dijkstra(int start, vector<long long> &dist){
-    dist[start] = 0;
-    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
-    vector<bool> visited(n+1, false);
-    pq.push({dist[start], start});
-    while(!pq.empty()){
-        int node = pq.top().second;
-        long long d = pq.top().first;
-        pq.pop();
-        if (d != dist[node]) continue;  
-        if (visited[node]) continue;
-        visited[node] = true;
-        for(int i=0; i<(int)arr[node].size(); i++){
-            int next_node = arr[node][i].num;
-            if(visited[next_node])    continue;
-            int next_w = arr[node][i].weight;
+	bool operator<(const PQINFO& right) const {
+		if (dist != right.dist)
+			return dist > right.dist;
+		return num > right.num;
+	}
+};
 
-            if(dist[next_node] > d+next_w){
-                dist[next_node] = d+next_w;
-                pq.push({dist[next_node], next_node});
-            }
-        }
-    }
+int n, p1, p2;
+vector<GRAPHINFO> graph[MAXN + 1];
+int distfrom1[MAXN + 1];
+int distfromp1[MAXN + 1];
+int distfromp2[MAXN + 1];
+
+void Dijkstra1() {
+	distfrom1[1] = 0;
+	priority_queue<PQINFO> pq;
+	pq.push({ 0, 1 });
+
+	while (!pq.empty()) {
+		PQINFO now = pq.top();
+		pq.pop();
+
+		if (now.dist != distfrom1[now.num])
+			continue;
+
+		for (GRAPHINFO next : graph[now.num]) {
+			if (distfrom1[next.to] <= now.dist + next.w)
+				continue;
+
+			distfrom1[next.to] = now.dist + next.w;
+			pq.push({ distfrom1[next.to], next.to });
+		}
+	}
+}
+
+void Dijkstrap1() {
+	distfromp1[p1] = 0;
+	priority_queue<PQINFO> pq;
+	pq.push({ 0, p1 });
+
+	while (!pq.empty()) {
+		PQINFO now = pq.top();
+		pq.pop();
+
+		if (now.dist != distfromp1[now.num])
+			continue;
+
+		for (GRAPHINFO next : graph[now.num]) {
+			if (distfromp1[next.to] <= now.dist + next.w)
+				continue;
+
+			distfromp1[next.to] = now.dist + next.w;
+			pq.push({ distfromp1[next.to], next.to });
+		}
+	}
+}
+
+void Dijkstrap2() {
+	distfromp2[p2] = 0;
+	priority_queue<PQINFO> pq;
+	pq.push({ 0, p2 });
+
+	while (!pq.empty()) {
+		PQINFO now = pq.top();
+		pq.pop();
+
+		if (now.dist != distfromp2[now.num])
+			continue;
+
+		for (GRAPHINFO next : graph[now.num]) {
+			if (distfromp2[next.to] <= now.dist + next.w)
+				continue;
+
+			distfromp2[next.to] = now.dist + next.w;
+			pq.push({ distfromp2[next.to], next.to });
+		}
+	}
 }
 
 int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(NULL);
+	int e, a, b, c;
+	cin >> n >> e;
 
-    cin >> n >> m;
-    arr.assign(n+1, vector<Info> ());
-    for(int i=0; i<m; i++){
-        int a, b, w;
-        cin >> a >> b >> w;
-        arr[a].push_back({b, w});
-        arr[b].push_back({a, w});
-    }
+	for (int i = 0; i < e; i++) {
+		cin >> a >> b >> c;
+		graph[a].push_back({ b, c });
+		graph[b].push_back({ a, c });
+	}
 
-    int point1, point2;
-    cin >> point1 >> point2;
+	cin >> p1 >> p2;
 
-    vector<long long> dist (n+1, INT_MAX);
-    vector<long long> dist1 (n+1, INT_MAX);
-    vector<long long> dist2 (n+1, INT_MAX);
+	for (int i = 0; i < MAXN + 1; i++) {
+		distfrom1[i] = MAXLEN;
+		distfromp1[i] = MAXLEN;
+		distfromp2[i] = MAXLEN;
+	}
 
-    Dijkstra(1, dist);
-    Dijkstra(point1, dist1);
-    Dijkstra(point2, dist2);
+	Dijkstra1();
+	Dijkstrap1();
+	Dijkstrap2();
 
-    long long A = dist[point1] + dist1[point2] + dist2[n];
-    long long B = dist[point2] + dist2[point1] + dist1[n];
+	long long candi1 = (long long)distfrom1[p1] + distfromp1[p2] + distfromp2[n];
+	long long candi2 = (long long)distfrom1[p2] + distfromp2[p1] + distfromp1[n];
 
-    long long ans = min(A, B);
-    cout << (ans >= INT_MAX ? -1 : ans) << '\n';
+	long long ans = min(candi1, candi2);
+	if (ans >= MAXLEN)
+		ans = -1;
+
+	cout << ans << '\n';
 }
