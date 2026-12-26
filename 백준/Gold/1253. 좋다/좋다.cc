@@ -1,37 +1,61 @@
+
 #include <iostream>
+#include <vector>
 #include <algorithm>
+
+#define MAXN 2000
 
 using namespace std;
 
 int n;
-int arr[2001];
+vector<int> arr;
 
 int main() {
     cin >> n;
-    for (int i = 0; i < n; i++) cin >> arr[i];
 
-    sort(arr, arr + n);
-
-    int ans = 0;
-
+    int ai;
     for (int i = 0; i < n; i++) {
-        int target = arr[i];
-        int l = 0, r = n - 1;
+        cin >> ai;
+        arr.push_back(ai);
+    }
 
-        while (l < r) {
-            if (l == i) { l++; continue; }
-            if (r == i) { r--; continue; }
+    sort(arr.begin(), arr.end());
 
-            int sum = arr[l] + arr[r];
+    int answer = 0;
 
-            if (sum == target) {
-                ans++;
+    // 좋은 수인지 확인할 대상
+    for (int k = 0; k < n; k++) {
+        int left = 0;
+        int right = n - 1;
+
+        while (left < right) {
+            // 자기 자신은 두 수의 합에 포함할 수 없음
+            if (left == k) {
+                left++;
+                continue;
+            }
+
+            if (right == k) {
+                right--;
+                continue;
+            }
+
+            long long sum = (long long)arr[left] + arr[right];
+
+            if (sum == arr[k]) {
+                answer++;
                 break;
             }
-            else if (sum < target) l++;
-            else r--;
+            else if (sum < arr[k]) {
+                left++;
+            }
+            else {
+                right--;
+            }
         }
     }
 
-    cout << ans;
+    cout << answer << '\n';
+
+    return 0;
 }
