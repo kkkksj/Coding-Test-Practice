@@ -1,33 +1,28 @@
+
 #include <iostream>
 #include <algorithm>
-#include <vector>
-#include <limits.h>
+
+#define MAXK 100000
 
 using namespace std;
 
 int n, k;
-vector<pair<int, int>> list;
-
-#define max(a, b) a > b ? a : b
-
-struct Info {
-	int w, v;
-};
+int dp[MAXK + 1];
 
 int main() {
-	cin >> n >> k;
-	list.assign(n, {});
-	for (int i = 0; i < n; i++)
-		cin >> list[i].first >> list[i].second;
-	
-	vector<int> dp(k + 1, 0);
-	for (int i = 0; i < n; i++) {
-		int weight = list[i].first;
-		int value = list[i].second;
+    cin >> n >> k;
 
-		for (int j = k; j >= weight; j--) 
-			dp[j] = max(dp[j], dp[j - weight] + value);	// i안 담거나, i를 담거나 (둘 중 max인 거)
-	}
-	
-	cout << dp[k] << '\n';
+    for (int i = 0; i < n; i++) {
+        int w, v;
+        cin >> w >> v;
+
+        // 무게를 큰 값부터 작은 값으로 탐색
+        for (int j = k; j >= w; j--) {
+            dp[j] = max(dp[j], dp[j - w] + v);
+        }
+    }
+
+    cout << dp[k] << '\n';
+
+    return 0;
 }
