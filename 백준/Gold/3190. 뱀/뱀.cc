@@ -1,84 +1,100 @@
+
 #include <iostream>
-#include <vector>
 #include <queue>
-#include <deque>
+
+#define MAXN 100
 
 using namespace std;
 
-int n;
-queue<pair<int, char>> q;
-deque<pair<int, int>> dq;
-vector<vector<int>> grid;
-int dir = 0;
+struct POS {
+    int i, j;
+};
 
-vector<int> i_list = {0, 1, 0, -1};
-vector<int> j_list = {1, 0, -1, 0};
+int n, k, l;
+int grid[MAXN + 1][MAXN + 1];
+bool visited[MAXN + 1][MAXN + 1];
 
-bool Move(){
-    int head_i = dq.front().first;
-    int head_j = dq.front().second;
-    int next_i = head_i+i_list[dir];
-    int next_j = head_j+j_list[dir];    // 머리 옮기기
-    
-    if(next_i<0 || next_i>=n || next_j<0 || next_j>=n || grid[next_i][next_j]==0)
-        return true;
+int i_list[4] = { 0, 1, 0, -1 };
+int j_list[4] = { 1, 0, -1, 0 };
 
-    dq.push_front({next_i, next_j});
+queue<POS> snake;
+queue<pair<int, char>> commands;
 
-    if(grid[next_i][next_j] == -1){
-        int tail_i = dq.back().first;
-        int tail_j = dq.back().second;
-        dq.pop_back();
-        grid[tail_i][tail_j] = -1; // 꼬리 지우기
-    }
-    
-    grid[next_i][next_j] = 0;   // 머리 표시하기
+int Simulation() {
+    int i = 1, j = 1;
+    int d = 0;
+    int time = 0;
 
-    return false;
-}
+    snake.push({ i, j });
+    visited[i][j] = true;
 
-int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(NULL);
+    while (true) {
+        time++;
 
-    cin >> n;
-    grid.assign(n, vector<int> (n, -1));
-    grid[0][0] = 0;
-    dq.push_front({0, 0});
+        int nexti = i + i_list[d];
+        int nextj = j + j_list[d];
 
-    int k;
-    cin >> k;
-    while(k--){
-        int i, j;
-        cin >> i >> j;
-        grid[i-1][j-1] = 1;
-    }
-
-    int l;
-    cin >> l;
-    
-    while(l--){
-        int t;
-        char d;
-        cin >> t >> d;
-        q.push({t, d});
-    }
-
-    int ans = 0;
-    while(true){
-        ans++;
-        if(Move())
+        // 1. 벽 충돌 검사
+        if (nexti < 1 || nexti > n || nextj < 1 || nextj > n)
             break;
 
-        if(!q.empty() && q.front().first == ans){
-            int d = q.front().second;
-            if(d=='D')
-                dir = (dir+1)%4;
+        // 2. 몸통 충돌 검사
+        if (visited[nexti][nextj])
+            break;
+
+        // 3. 사과가 없다면 꼬리 제거
+        if (grid[nexti][nextj] == 0) {
+            POS tail = snake.front();
+            snake.pop();
+
+            visited[tail.i][tail.j] = false;
+        }
+        else {
+            grid[nexti][nextj] = 0;
+        }
+
+        // 4. 머리 이동
+        snake.push({ nexti, nextj });
+        visited[nexti][nextj] = true;
+
+        i = nexti;
+        j = nextj;
+
+        // 5. 방향 전환
+        if (!commands.empty() && commands.front().first == time) {
+            char cmd = commands.front().second;
+            commands.pop();
+
+            if (cmd == 'D')
+                d = (d + 1) % 4;
             else
-                dir = (dir+3)%4;
-            q.pop();
+                d = (d + 3) % 4;
         }
     }
 
-    cout << ans << '\n';
+    return time;
+}
+
+int main() {
+    cin >> n >> k;
+
+    for (int a = 0; a < k; a++) {
+        int i, j;
+        cin >> i >> j;
+        grid[i][j] = 1;
+    }
+
+    cin >> l;
+
+    for (int a = 0; a < l; a++) {
+        int x;
+        char c;
+        cin >> x >> c;
+
+        commands.push({ x, c });
+    }
+
+    cout << Simulation() << '\n';
+
+    return 0;
 }
