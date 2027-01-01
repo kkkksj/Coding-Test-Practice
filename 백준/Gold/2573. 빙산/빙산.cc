@@ -1,99 +1,140 @@
+
 #include <iostream>
-#include <vector>
 #include <queue>
+#include <algorithm>
+
+#define MAXN 300
+#define MAXM 300
 
 using namespace std;
 
-vector<int> i_list = {-1, 1, 0, 0};
-vector<int> j_list = {0, 0, -1, 1};
-
-vector<vector<int>> grid;
 int n, m;
-int ice_cnt = 0;
+int total;
+int grid[MAXN][MAXM];
+int next_grid[MAXN][MAXM];
 
-int BFS(int si, int sj){
-    int ret = 0;
-    queue<pair<int,int>> q;
-    vector<vector<bool>> vis(n, vector<bool>(m,false));
-    vis[si][sj] = true;
-    q.push({si,sj});
-    while(!q.empty()){
-    	int i = q.front().first;
-		int j = q.front().second;
-		q.pop();
-        ret++;
-        for(int d=0; d<4; ++d){
-            int ni=i+i_list[d], nj=j+j_list[d];
-            if(ni<0||ni>=n||nj<0||nj>=m) continue;
-            if(vis[ni][nj]) continue;
-            if(grid[ni][nj]==0) continue;
-            vis[ni][nj]=true;
-            q.push({ni,nj});
+int i_list[4] = { -1, 1, 0, 0 };
+int j_list[4] = { 0, 0, -1, 1 };
+
+int visited[MAXN][MAXM];
+int turn = 0;
+
+struct POS {
+    int i, j;
+};
+
+int BFS(int i, int j) {
+    turn++;
+
+    queue<POS> q;
+    q.push({ i, j });
+    visited[i][j] = turn;
+
+    int ret = 1;
+
+    while (!q.empty()) {
+        POS now = q.front();
+        q.pop();
+
+        for (int d = 0; d < 4; d++) {
+            int nexti = now.i + i_list[d];
+            int nextj = now.j + j_list[d];
+
+            if (nexti < 0 || nexti >= n || nextj < 0 || nextj >= m)
+                continue;
+
+            if (visited[nexti][nextj] == turn || grid[nexti][nextj] == 0)
+                continue;
+
+            ret++;
+            q.push({ nexti, nextj });
+            visited[nexti][nextj] = turn;
         }
     }
+
     return ret;
 }
 
-int Check(){
-    for(int i=0;i<n;i++){
-        for(int j=0;j<m;j++){
-            if(grid[i][j]!=0){
-                int num = BFS(i,j);
-                if(num == ice_cnt) return 1;   
-                else return 0;                
+bool Check() {
+    // 한 덩어리인지 검사
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < m; j++) {
+            if (grid[i][j] != 0) {
+                int ret = BFS(i, j);
+                return ret == total;
             }
         }
     }
-    return -1; 
+
+    return false;
 }
 
-int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(NULL);
+void Melt() {
+    // 원본 grid를 기준으로 다음 해의 빙산 계산
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < m; j++) {
+            if (grid[i][j] == 0) {
+                next_grid[i][j] = 0;
+                continue;
+            }
 
+            int melt_h = 0;
+
+            for (int d = 0; d < 4; d++) {
+                int nexti = i + i_list[d];
+                int nextj = j + j_list[d];
+
+                if (nexti < 0 || nexti >= n || nextj < 0 || nextj >= m)
+                    continue;
+
+                if (grid[nexti][nextj] == 0)
+                    melt_h++;
+            }
+
+            next_grid[i][j] = max(0, grid[i][j] - melt_h);
+        }
+    }
+
+    // 모든 칸의 계산이 끝난 뒤 한꺼번에 반영
+    total = 0;
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < m; j++) {
+            grid[i][j] = next_grid[i][j];
+
+            if (grid[i][j] != 0)
+                total++;
+        }
+    }
+}
+
+int main() {
     cin >> n >> m;
-    grid.assign(n, vector<int>(m));
-    for(int i=0;i<n;i++){
-        for(int j=0;j<m;j++){
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < m; j++) {
             cin >> grid[i][j];
-            if(grid[i][j]!=0) ice_cnt++;
+
+            if (grid[i][j] != 0)
+                total++;
         }
     }
 
-    int years = 0;
-    while(true){
-        int chk = Check();
-        if(chk == 0){          
-            cout << years << '\n';
-            break;
-        }else if(chk == -1){    
-            cout << 0 << '\n';
-            break;
+    int answer = 0;
+
+    while (total) {
+        // 두 덩어리 이상으로 분리되었다면 종료
+        if (!Check()) {
+            cout << answer << '\n';
+            return 0;
         }
 
-        vector<vector<int>> melt(n, vector<int>(m,0));
-        for(int i=0;i<n;i++){
-            for(int j=0;j<m;j++){
-                if(grid[i][j]==0) continue;
-                int water=0;
-                for(int d=0; d<4; ++d){
-                    int ni=i+i_list[d], nj=j+j_list[d];
-                    if(ni<0||ni>=n||nj<0||nj>=m) continue;
-                    if(grid[ni][nj]==0) water++;
-                }
-                melt[i][j] = water;
-            }
-        }
-
-        ice_cnt = 0;
-        for(int i=0;i<n;i++){
-            for(int j=0;j<m;j++){
-                if(grid[i][j]==0) continue;
-                grid[i][j] = max(0, grid[i][j] - melt[i][j]);
-                if(grid[i][j]>0) ice_cnt++;
-            }
-        }
-
-        years++;
+        Melt();
+        answer++;
     }
+
+    // 분리되기 전에 모두 녹은 경우
+    cout << 0 << '\n';
+
+    return 0;
 }
