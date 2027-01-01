@@ -1,90 +1,115 @@
+
 #include <iostream>
-#include <vector>
 #include <queue>
+#include <vector>
 #include <cmath>
-#include <unordered_map>
+
+#define MAXN 50
 
 using namespace std;
 
-int n, l , r;
-vector<vector<int>> people;
-vector<vector<int>> uni;
-unordered_map<int, int> new_people;
-bool flag = false;
+struct POS {
+    int i, j;
+};
 
-vector<int> i_list = {-1, 1, 0, 0};
-vector<int> j_list = {0, 0, -1, 1};
+int n, l, r;
+int A[MAXN][MAXN];
+bool visited[MAXN][MAXN];
 
-void BFS(int i, int j, int num){
-    queue<pair<int, int>> q;
-    uni[i][j] = num;
-    q.push({i, j});
+int i_list[4] = { -1, 1, 0, 0 };
+int j_list[4] = { 0, 0, -1, 1 };
 
-    int cnt_people = 0;
-    int sum_people = 0;
+bool BFS(int i, int j) {
+    queue<POS> q;
+    vector<POS> group;
 
-    while(!q.empty()){
-        int now_i = q.front().first;
-        int now_j = q.front().second;
+    q.push({ i, j });
+    group.push_back({ i, j });
+    visited[i][j] = true;
+
+    int sum = A[i][j];
+
+    while (!q.empty()) {
+        POS now = q.front();
         q.pop();
 
-        cnt_people++;
-        sum_people += people[now_i][now_j];
+        for (int d = 0; d < 4; d++) {
+            int nexti = now.i + i_list[d];
+            int nextj = now.j + j_list[d];
 
-        for(int d=0; d<4; d++){
-            int next_i = now_i + i_list[d];
-            int next_j = now_j + j_list[d];
-            
-            if(next_i<0 || next_i>=n || next_j<0 || next_j>=n || uni[next_i][next_j]!=-1)
+            if (nexti < 0 || nexti >= n || nextj < 0 || nextj >= n)
                 continue;
-            
-            int gap = abs(people[now_i][now_j] - people[next_i][next_j]);
-            if(gap >= l && gap <= r){
-                uni[next_i][next_j] = num;
-                q.push({next_i, next_j});
-                flag = true;
-            }
+
+            if (visited[nexti][nextj])
+                continue;
+
+            int diff = abs(A[now.i][now.j] - A[nexti][nextj]);
+
+            if (diff < l || diff > r)
+                continue;
+
+            visited[nexti][nextj] = true;
+            q.push({ nexti, nextj });
+            group.push_back({ nexti, nextj });
+
+            sum += A[nexti][nextj];
         }
     }
-    new_people[num] = sum_people/cnt_people;
+
+    // 연합을 이루는 나라가 1개라면 인구 이동 없음
+    if (group.size() == 1)
+        return false;
+
+    // 연합의 평균 인구 계산
+    int avg = sum / group.size();
+
+    // 연합에 속한 모든 나라의 인구 갱신
+    for (POS p : group)
+        A[p.i][p.j] = avg;
+
+    return true;
+}
+
+int Simulation() {
+    int answer = 0;
+
+    while (true) {
+        // 매일 방문 배열 초기화
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                visited[i][j] = false;
+
+        bool moved = false;
+
+        // 모든 나라를 순회하며 연합 구성
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (visited[i][j])
+                    continue;
+
+                if (BFS(i, j))
+                    moved = true;
+            }
+        }
+
+        // 인구 이동이 없으면 종료
+        if (!moved)
+            break;
+
+        answer++;
+    }
+
+    return answer;
 }
 
 int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(NULL);
-
     cin >> n >> l >> r;
-    people.assign(n, vector<int> (n));
-    uni.assign(n, vector<int> (n, -1));
 
-    for(int i=0; i<n; i++)
-        for(int j=0; j<n; j++)
-            cin >> people[i][j];
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            cin >> A[i][j];
 
-    int ans = 0;
-    while(true){
-        new_people.clear();
-        flag = false;
-        int group_num = 0;
-        for(int i=0; i<n; i++)
-            for(int j=0; j<n; j++)
-                if(uni[i][j] == -1){
-                    BFS(i, j, group_num);
-                    group_num++;
-                }
-        
-        if(flag == false)  break;
+    cout << Simulation() << '\n';
 
-        for(int i=0; i<n; i++)
-            for(int j=0; j<n; j++){
-                int num = uni[i][j];
-                if(num == -1)   continue;
-
-                uni[i][j] = -1;
-                people[i][j] = new_people[num];
-            }
-        ans++;
-    }
-
-    cout << ans << '\n';
+    return 0;
 }
